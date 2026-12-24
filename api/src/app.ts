@@ -1,0 +1,37 @@
+import { toNodeHandler } from "better-auth/node";
+import cors from "cors";
+import express, { Application, Request, Response } from "express";
+import { getAuth } from "./config/auth";
+import classRouter from "./routes/class.routes";
+import parentStudentRouter from "./routes/parent-student.routes";
+import studentRouter from "./routes/student.routes";
+import testRouter from "./routes/test.routes";
+
+const app: Application = express();
+
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    credentials: true,
+  })
+);
+
+app.all("/api/auth/{*splat}", (req: Request, res: Response) => {
+  return toNodeHandler(getAuth())(req, res);
+});
+
+app.use(express.json());
+
+app.get("/api/v1/health", (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: "School Diary API is running",
+  });
+});
+
+app.use("/api/v1/test", testRouter);
+app.use("/api/v1/parent-students", parentStudentRouter);
+app.use("/api/v1/classes", classRouter);
+app.use("/api/v1/students", studentRouter);
+
+export default app;
