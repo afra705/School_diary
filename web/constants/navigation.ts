@@ -77,8 +77,8 @@ export const ROLE_NAVIGATION: Record<UserRole, DashboardNavItem[]> = {
     },
     {
       label: "Leave Applications",
-      slug: "leave-applications",
-      href: "/dashboard/admin/leave-applications",
+      slug: "leave",
+      href: "/dashboard/admin/leave",
       icon: "ClipboardList",
       description: "Oversee student and staff leave requests.",
     },
@@ -128,8 +128,8 @@ export const ROLE_NAVIGATION: Record<UserRole, DashboardNavItem[]> = {
     },
     {
       label: "Leave Applications",
-      slug: "leave-applications",
-      href: "/dashboard/teacher/leave-applications",
+      slug: "leave",
+      href: "/dashboard/teacher/leave",
       icon: "ClipboardList",
       description: "Review student leave requests for your classes.",
     },
@@ -169,6 +169,13 @@ export const ROLE_NAVIGATION: Record<UserRole, DashboardNavItem[]> = {
       href: "/dashboard/student/attendance",
       icon: "CalendarCheck",
       description: "Track your attendance record.",
+    },
+    {
+      label: "Leave",
+      slug: "leave",
+      href: "/dashboard/student/leave",
+      icon: "ClipboardList",
+      description: "Submit and track your leave applications.",
     },
     {
       label: "Homework",
@@ -237,8 +244,8 @@ export const ROLE_NAVIGATION: Record<UserRole, DashboardNavItem[]> = {
     },
     {
       label: "Leave Status",
-      slug: "leave-status",
-      href: "/dashboard/parent/leave-status",
+      slug: "leave",
+      href: "/dashboard/parent/leave",
       icon: "ClipboardList",
       description: "Submit and track leave applications for your children.",
     },

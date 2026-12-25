@@ -5,6 +5,7 @@ import { getAuth } from "./config/auth";
 import attendanceRouter from "./routes/attendance.routes";
 import classRouter from "./routes/class.routes";
 import dailyDiaryRouter from "./routes/daily-diary.routes";
+import leaveRouter from "./routes/leave.routes";
 import parentStudentRouter from "./routes/parent-student.routes";
 import studentRouter from "./routes/student.routes";
 import testRouter from "./routes/test.routes";
@@ -37,5 +38,6 @@ app.use("/api/v1/classes", classRouter);
 app.use("/api/v1/students", studentRouter);
 app.use("/api/v1/daily-diaries", dailyDiaryRouter);
 app.use("/api/v1/attendance", attendanceRouter);
+app.use("/api/v1/leave-applications", leaveRouter);
 
 export default app;
