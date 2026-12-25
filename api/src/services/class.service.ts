@@ -136,6 +136,20 @@ export async function getAllClasses(): Promise<ClassResponse[]> {
   return classes.map(toClassResponse);
 }
 
+export async function getClassesByTeacherId(
+  teacherId: string
+): Promise<ClassResponse[]> {
+  await ensureIndexes();
+
+  const teacherObjectId = parseObjectId(teacherId, "teacherId");
+  const classes = await getClassesCollection()
+    .find({ classTeacherId: teacherObjectId, status: "active" })
+    .sort({ academicYear: -1, name: 1, section: 1 })
+    .toArray();
+
+  return classes.map(toClassResponse);
+}
+
 export async function getClassById(id: string): Promise<ClassResponse> {
   await ensureIndexes();
 

@@ -5,6 +5,7 @@ import {
   deactivateStudent,
   getStudentById,
   getStudents,
+  getStudentsByClassId,
   isValidStudentGender,
   isValidStudentStatus,
   updateStudent,
@@ -198,6 +199,43 @@ export async function getStudentByIdController(
     res.status(200).json({
       success: true,
       data: student,
+    });
+  } catch (error: unknown) {
+    handleStudentError(res, error);
+  }
+}
+
+export async function getStudentsByClassController(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  try {
+    if (!req.authUser) {
+      res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+      return;
+    }
+
+    const rawClassId = req.params.classId;
+    const classId = typeof rawClassId === "string" ? rawClassId.trim() : "";
+
+    if (!classId) {
+      res.status(400).json({
+        success: false,
+        message: "classId parameter is required.",
+      });
+      return;
+    }
+
+    const students = await getStudentsByClassId(
+      { userId: req.authUser.id, role: req.authUser.role ?? "" },
+      classId
+    );
+    res.status(200).json({
+      success: true,
+      data: students,
     });
   } catch (error: unknown) {
     handleStudentError(res, error);

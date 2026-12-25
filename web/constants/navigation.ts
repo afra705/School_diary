@@ -63,8 +63,8 @@ export const ROLE_NAVIGATION: Record<UserRole, DashboardNavItem[]> = {
     },
     {
       label: "Daily Diary",
-      slug: "daily-diary",
-      href: "/dashboard/admin/daily-diary",
+      slug: "diary",
+      href: "/dashboard/admin/diary",
       icon: "FileText",
       description: "Monitor daily classroom diary entries across all classes.",
     },
@@ -114,8 +114,8 @@ export const ROLE_NAVIGATION: Record<UserRole, DashboardNavItem[]> = {
     },
     {
       label: "Daily Diary",
-      slug: "daily-diary",
-      href: "/dashboard/teacher/daily-diary",
+      slug: "diary",
+      href: "/dashboard/teacher/diary",
       icon: "FileText",
       description: "Publish daily class notes and announcements.",
     },
@@ -158,8 +158,8 @@ export const ROLE_NAVIGATION: Record<UserRole, DashboardNavItem[]> = {
     },
     {
       label: "My Diary",
-      slug: "my-diary",
-      href: "/dashboard/student/my-diary",
+      slug: "diary",
+      href: "/dashboard/student/diary",
       icon: "FileText",
       description: "Read daily notes and updates from your teachers.",
     },
@@ -223,8 +223,8 @@ export const ROLE_NAVIGATION: Record<UserRole, DashboardNavItem[]> = {
     },
     {
       label: "Daily Diary",
-      slug: "daily-diary",
-      href: "/dashboard/parent/daily-diary",
+      slug: "diary",
+      href: "/dashboard/parent/diary",
       icon: "FileText",
       description: "Read daily diary notes for your linked children.",
     },

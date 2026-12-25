@@ -267,6 +267,43 @@ export async function getStudentById(id: string): Promise<StudentResponse> {
   return toStudentResponse(student);
 }
 
+export async function getStudentsByClassId(
+  actor: { userId: string; role: string },
+  classId: string
+): Promise<StudentResponse[]> {
+  await ensureIndexes();
+
+  const classObjectId = parseObjectId(classId, "classId");
+  const schoolClass = await getClassesCollection().findOne(
+    { _id: classObjectId },
+    { projection: { classTeacherId: 1, status: 1 } }
+  );
+
+  if (!schoolClass) {
+    throw new AppError("Class not found.", 404);
+  }
+
+  if (actor.role === USER_ROLES.TEACHER) {
+    const teacherObjectId = parseObjectId(actor.userId, "userId");
+    if (
+      !schoolClass.classTeacherId ||
+      !schoolClass.classTeacherId.equals(teacherObjectId)
+    ) {
+      throw new AppError(
+        "Forbidden: you are not assigned as the class teacher for this class.",
+        403
+      );
+    }
+  }
+
+  const students = await getStudentsCollection()
+    .find({ classId: classObjectId, status: "active" })
+    .sort({ rollNumber: 1 })
+    .toArray();
+
+  return students.map(toStudentResponse);
+}
+
 export async function updateStudent(
   id: string,
   input: UpdateStudentInput

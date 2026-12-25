@@ -5,6 +5,7 @@ import {
   deleteClass,
   getAllClasses,
   getClassById,
+  getClassesByTeacherId,
   isValidClassStatus,
   updateClass,
 } from "../services/class.service";
@@ -88,6 +89,29 @@ export async function getAllClassesController(
 ): Promise<void> {
   try {
     const classes = await getAllClasses();
+    res.status(200).json({
+      success: true,
+      data: classes,
+    });
+  } catch (error: unknown) {
+    handleClassError(res, error);
+  }
+}
+
+export async function getMyClassesController(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  try {
+    if (!req.authUser) {
+      res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+      return;
+    }
+
+    const classes = await getClassesByTeacherId(req.authUser.id);
     res.status(200).json({
       success: true,
       data: classes,
