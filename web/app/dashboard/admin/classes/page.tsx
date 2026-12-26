@@ -38,6 +38,10 @@ import {
   fetchClasses,
   updateClassRecord,
 } from "@/services/class.service";
+import {
+  type DirectoryUserItem,
+  fetchUsersByRole,
+} from "@/services/parent-student.service";
 import type { ClassStatus, SchoolClassItem } from "@/types/class.types";
 
 interface ClassFormState {
@@ -61,6 +65,7 @@ export default function AdminClassesPage() {
   const { user, isPending } = useAuth();
 
   const [classes, setClasses] = useState<SchoolClassItem[]>([]);
+  const [teachers, setTeachers] = useState<DirectoryUserItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -113,9 +118,13 @@ export default function AdminClassesPage() {
     let cancelled = false;
     async function init() {
       try {
-        const data = await fetchClasses();
+        const [data, teacherList] = await Promise.all([
+          fetchClasses(),
+          fetchUsersByRole(USER_ROLES.TEACHER),
+        ]);
         if (!cancelled) {
           setClasses(data);
+          setTeachers(teacherList);
         }
       } catch (error: unknown) {
         if (!cancelled) {
@@ -378,9 +387,9 @@ export default function AdminClassesPage() {
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-[#1F2937]">
-                    Class Teacher ID (optional)
+                    Class Teacher (optional)
                   </label>
-                  <Input
+                  <select
                     value={form.classTeacherId}
                     onChange={(e) =>
                       setForm((prev) => ({
@@ -388,8 +397,15 @@ export default function AdminClassesPage() {
                         classTeacherId: e.target.value,
                       }))
                     }
-                    placeholder="Teacher User ObjectId"
-                  />
+                    className="flex h-10 w-full rounded-xl border border-amber-200 bg-white px-3.5 py-2 text-sm text-[#1F2937] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                  >
+                    <option value="">Unassigned</option>
+                    {teachers.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name} ({t.email})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="space-y-1.5">

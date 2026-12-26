@@ -20,7 +20,7 @@ export default function DashboardIndexPage() {
       return;
     }
 
-    router.replace(getDashboardPathForRole(user.role));
+    router.replace(getDashboardPathForRole(user.role, user.status));
   }, [isPending, user, router]);
 
   return (

@@ -27,7 +27,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!isPending && user) {
-      router.replace(getDashboardPathForRole(user.role));
+      router.replace(getDashboardPathForRole(user.role, user.status));
     }
   }, [isPending, user, router]);
 
@@ -59,7 +59,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.replace(getDashboardPathForRole(result.user.role));
+      router.replace(getDashboardPathForRole(result.user.role, result.user.status));
     } catch {
       setErrorMessage("Unable to connect to the server. Please try again.");
     } finally {

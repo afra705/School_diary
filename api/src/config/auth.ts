@@ -31,7 +31,7 @@ function createAuth() {
         status: {
           type: "string",
           required: false,
-          defaultValue: "active",
+          defaultValue: "pending",
           input: false,
         },
       },

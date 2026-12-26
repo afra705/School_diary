@@ -9,6 +9,7 @@ import leaveRouter from "./routes/leave.routes";
 import parentStudentRouter from "./routes/parent-student.routes";
 import studentRouter from "./routes/student.routes";
 import testRouter from "./routes/test.routes";
+import userRouter from "./routes/user.routes";
 
 const app: Application = express();
 
@@ -39,5 +40,6 @@ app.use("/api/v1/students", studentRouter);
 app.use("/api/v1/daily-diaries", dailyDiaryRouter);
 app.use("/api/v1/attendance", attendanceRouter);
 app.use("/api/v1/leave-applications", leaveRouter);
+app.use("/api/v1/users", userRouter);
 
 export default app;

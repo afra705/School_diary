@@ -193,13 +193,21 @@ export async function submitLeaveApplication(
   let studentProfile: WithId<StudentProfile> | null = null;
 
   if (actor.role === USER_ROLES.STUDENT) {
+    const studentUser = await getUsersCollection().findOne(
+      { _id: actorObjectId },
+      { projection: { status: 1 } }
+    );
+
     studentProfile = await getStudentsCollection().findOne({
       userId: actorObjectId,
       status: "active",
     });
 
-    if (!studentProfile) {
-      throw new AppError("Active student profile not found.", 404);
+    if (!studentUser || studentUser.status !== "active" || !studentProfile) {
+      throw new AppError(
+        "Forbidden: your student account is pending admin approval or inactive.",
+        403
+      );
     }
 
     if (input.studentId) {
@@ -254,6 +262,10 @@ export async function submitLeaveApplication(
     if (!studentProfile) {
       throw new AppError("Active student profile not found for child.", 404);
     }
+  }
+
+  if (!studentProfile.classId) {
+    throw new AppError("Student is not assigned to an active class.", 400);
   }
 
   const now = new Date();
@@ -329,13 +341,22 @@ async function resolveLeaveScope(
 
   if (actor.role === USER_ROLES.STUDENT) {
     const studentUserId = parseObjectId(actor.userId, "userId");
-    const profile = await getStudentsCollection().findOne(
-      { userId: studentUserId, status: "active" },
-      { projection: { _id: 1 } }
-    );
+    const [studentUser, profile] = await Promise.all([
+      getUsersCollection().findOne(
+        { _id: studentUserId },
+        { projection: { status: 1 } }
+      ),
+      getStudentsCollection().findOne(
+        { userId: studentUserId, status: "active" },
+        { projection: { _id: 1 } }
+      ),
+    ]);
 
-    if (!profile) {
-      return { classIds: null, studentProfileIds: [] };
+    if (!studentUser || studentUser.status !== "active" || !profile) {
+      throw new AppError(
+        "Forbidden: your student account is pending admin approval or inactive.",
+        403
+      );
     }
 
     if (filters.studentId) {

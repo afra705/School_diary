@@ -1,14 +1,19 @@
 import { Response } from "express";
 import { AuthenticatedRequest } from "../middlewares/auth.middleware";
 import {
+  approveStudentAccount,
+  assignStudentAcademicInfo,
   createStudent,
   deactivateStudent,
+  getPendingStudents,
   getStudentById,
+  getStudentMe,
   getStudents,
   getStudentsByClassId,
   isValidStudentGender,
   isValidStudentStatus,
   updateStudent,
+  updateStudentAccountStatus,
 } from "../services/student.service";
 import {
   STUDENT_GENDERS,
@@ -353,6 +358,203 @@ export async function deactivateStudentController(
       success: true,
       message: "Student deactivated successfully.",
       data: deactivated,
+    });
+  } catch (error: unknown) {
+    handleStudentError(res, error);
+  }
+}
+
+export async function getPendingStudentsController(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  try {
+    const rawPage = req.query.page;
+    const rawLimit = req.query.limit;
+    const search =
+      typeof req.query.search === "string" ? req.query.search.trim() : undefined;
+
+    const page =
+      typeof rawPage === "string" && rawPage.trim() !== ""
+        ? Number(rawPage)
+        : 1;
+    const limit =
+      typeof rawLimit === "string" && rawLimit.trim() !== ""
+        ? Number(rawLimit)
+        : 10;
+
+    if (!Number.isInteger(page) || page < 1) {
+      res.status(400).json({
+        success: false,
+        message: "page must be a positive integer.",
+      });
+      return;
+    }
+
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      res.status(400).json({
+        success: false,
+        message: "limit must be an integer between 1 and 100.",
+      });
+      return;
+    }
+
+    const result = await getPendingStudents(page, limit, search);
+    res.status(200).json({
+      success: true,
+      data: result.items,
+      pagination: result.pagination,
+    });
+  } catch (error: unknown) {
+    handleStudentError(res, error);
+  }
+}
+
+export async function assignStudentAcademicController(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  try {
+    if (!req.authUser) {
+      res.status(401).json({ success: false, message: "Unauthorized" });
+      return;
+    }
+
+    const rawId = req.params.id;
+    const id = typeof rawId === "string" ? rawId.trim() : "";
+    if (!id) {
+      res.status(400).json({
+        success: false,
+        message: "Student id parameter is required.",
+      });
+      return;
+    }
+
+    const body = req.body as Record<string, unknown> | undefined;
+    const studentId =
+      typeof body?.studentId === "string" ? body.studentId.trim() : "";
+    const classId =
+      typeof body?.classId === "string" ? body.classId.trim() : "";
+    const parentId =
+      typeof body?.parentId === "string" ? body.parentId.trim() : undefined;
+    const rawRelation = body?.relation;
+
+    if (!studentId || !classId || body?.rollNumber === undefined) {
+      res.status(400).json({
+        success: false,
+        message: "studentId, classId, and rollNumber are required.",
+      });
+      return;
+    }
+
+    const rollNumber = parseRollNumber(body.rollNumber);
+    let relation: "Father" | "Mother" | "Guardian" | undefined;
+    if (
+      rawRelation === "Father" ||
+      rawRelation === "Mother" ||
+      rawRelation === "Guardian"
+    ) {
+      relation = rawRelation;
+    }
+
+    const updated = await assignStudentAcademicInfo(req.authUser.id, id, {
+      studentId,
+      classId,
+      rollNumber,
+      parentId: parentId || undefined,
+      relation,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Student academic information assigned successfully.",
+      data: updated,
+    });
+  } catch (error: unknown) {
+    handleStudentError(res, error);
+  }
+}
+
+export async function approveStudentController(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  try {
+    if (!req.authUser) {
+      res.status(401).json({ success: false, message: "Unauthorized" });
+      return;
+    }
+
+    const rawId = req.params.id;
+    const id = typeof rawId === "string" ? rawId.trim() : "";
+    if (!id) {
+      res.status(400).json({
+        success: false,
+        message: "Student id parameter is required.",
+      });
+      return;
+    }
+
+    const approved = await approveStudentAccount(req.authUser.id, id);
+    res.status(200).json({
+      success: true,
+      message: "Student approved and activated successfully.",
+      data: approved,
+    });
+  } catch (error: unknown) {
+    handleStudentError(res, error);
+  }
+}
+
+export async function updateStudentStatusController(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  try {
+    const rawId = req.params.id;
+    const id = typeof rawId === "string" ? rawId.trim() : "";
+    if (!id) {
+      res.status(400).json({
+        success: false,
+        message: "Student id parameter is required.",
+      });
+      return;
+    }
+
+    const body = req.body as Record<string, unknown> | undefined;
+    if (!isValidStudentStatus(body?.status)) {
+      res.status(400).json({
+        success: false,
+        message: `status must be one of: ${STUDENT_STATUSES.join(", ")}.`,
+      });
+      return;
+    }
+
+    const updated = await updateStudentAccountStatus(id, body.status);
+    res.status(200).json({
+      success: true,
+      message: "Student status updated successfully.",
+      data: updated,
+    });
+  } catch (error: unknown) {
+    handleStudentError(res, error);
+  }
+}
+
+export async function getStudentMeController(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  try {
+    if (!req.authUser) {
+      res.status(401).json({ success: false, message: "Unauthorized" });
+      return;
+    }
+
+    const me = await getStudentMe(req.authUser.id);
+    res.status(200).json({
+      success: true,
+      data: me,
     });
   } catch (error: unknown) {
     handleStudentError(res, error);

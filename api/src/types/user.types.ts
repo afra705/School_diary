@@ -3,7 +3,7 @@ import { UserRole } from "../constants/roles";
 
 export type { UserRole };
 
-export type UserStatus = "active" | "inactive" | "suspended";
+export type UserStatus = "pending" | "active" | "inactive" | "suspended";
 
 export interface User {
   _id?: ObjectId;

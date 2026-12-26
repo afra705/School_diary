@@ -333,13 +333,22 @@ async function resolveAttendanceScope(
 
   if (actor.role === USER_ROLES.STUDENT) {
     const studentUserId = parseObjectId(actor.userId, "userId");
-    const studentProfile = await getStudentsCollection().findOne(
-      { userId: studentUserId, status: "active" },
-      { projection: { _id: 1 } }
-    );
+    const [studentUser, studentProfile] = await Promise.all([
+      getUsersCollection().findOne(
+        { _id: studentUserId },
+        { projection: { status: 1 } }
+      ),
+      getStudentsCollection().findOne(
+        { userId: studentUserId, status: "active" },
+        { projection: { _id: 1 } }
+      ),
+    ]);
 
-    if (!studentProfile) {
-      return { classIds: null, studentProfileIds: [] };
+    if (!studentUser || studentUser.status !== "active" || !studentProfile) {
+      throw new AppError(
+        "Forbidden: your student account is pending admin approval or inactive.",
+        403
+      );
     }
 
     if (filters.studentId) {

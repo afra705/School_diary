@@ -13,6 +13,7 @@ function mapSessionUser(rawUser: {
   email: string;
   role?: string | null;
   image?: string | null;
+  status?: string | null;
 }): AuthUser {
   return {
     id: rawUser.id,
@@ -20,6 +21,7 @@ function mapSessionUser(rawUser: {
     email: rawUser.email,
     role: isValidUserRole(rawUser.role) ? rawUser.role : USER_ROLES.STUDENT,
     image: rawUser.image,
+    status: rawUser.status ?? "active",
   };
 }
 

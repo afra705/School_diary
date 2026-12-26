@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
+  Clock,
   GraduationCap,
   Pencil,
   Plus,
@@ -360,10 +362,18 @@ export default function AdminStudentsPage() {
             { label: "Students" },
           ]}
           action={
-            <Button variant="primary" size="md" onClick={openCreateForm}>
-              <Plus className="w-4 h-4" />
-              Add Student
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/dashboard/admin/students/pending">
+                <Button variant="outline" size="md">
+                  <Clock className="w-4 h-4 text-[#F59E0B]" />
+                  Pending Approvals
+                </Button>
+              </Link>
+              <Button variant="primary" size="md" onClick={openCreateForm}>
+                <Plus className="w-4 h-4" />
+                Add Student
+              </Button>
+            </div>
           }
         />
 

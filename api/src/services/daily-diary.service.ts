@@ -235,12 +235,25 @@ async function resolveAuthorizedClassIdsForRole(
 
   if (actor.role === USER_ROLES.STUDENT) {
     const studentUserId = parseObjectId(actor.userId, "userId");
-    const studentProfile = await getStudentsCollection().findOne(
-      { userId: studentUserId, status: "active" },
-      { projection: { classId: 1 } }
-    );
+    const [studentUser, studentProfile] = await Promise.all([
+      getUsersCollection().findOne(
+        { _id: studentUserId },
+        { projection: { status: 1 } }
+      ),
+      getStudentsCollection().findOne(
+        { userId: studentUserId, status: "active" },
+        { projection: { classId: 1 } }
+      ),
+    ]);
 
-    if (!studentProfile) {
+    if (!studentUser || studentUser.status !== "active" || !studentProfile) {
+      throw new AppError(
+        "Forbidden: your student account is pending admin approval or inactive.",
+        403
+      );
+    }
+
+    if (!studentProfile.classId) {
       return [];
     }
 
@@ -290,7 +303,9 @@ async function resolveAuthorizedClassIdsForRole(
       )
       .toArray();
 
-    return childProfiles.map((p) => p.classId);
+    return childProfiles
+      .map((p) => p.classId)
+      .filter((id): id is ObjectId => Boolean(id));
   }
 
   throw new AppError("Forbidden: insufficient permissions.", 403);

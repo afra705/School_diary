@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  BookOpen,
+  GraduationCap,
   Layers,
   ShieldCheck,
   UserCheck,
@@ -15,9 +17,12 @@ import { ROLE_NAVIGATION } from "@/constants/navigation";
 import {
   getDashboardPathForRole,
   ROLE_LABELS,
+  USER_ROLES,
   type UserRole,
 } from "@/constants/roles";
 import { useAuth } from "@/hooks/use-auth";
+import { fetchStudentMe } from "@/services/student.service";
+import type { StudentMeData } from "@/types/student.types";
 import { DashboardShell } from "./DashboardShell";
 import { LoadingState } from "./LoadingState";
 import { PageHeader } from "./PageHeader";
@@ -36,6 +41,7 @@ export function RoleDashboardView({
 }: RoleDashboardViewProps) {
   const router = useRouter();
   const { user, isPending } = useAuth();
+  const [studentMe, setStudentMe] = useState<StudentMeData | null>(null);
 
   useEffect(() => {
     if (isPending) {
@@ -48,11 +54,40 @@ export function RoleDashboardView({
     }
 
     if (user.role !== expectedRole) {
-      router.replace(getDashboardPathForRole(user.role));
+      router.replace(getDashboardPathForRole(user.role, user.status));
+      return;
+    }
+
+    if (user.role === USER_ROLES.STUDENT && user.status !== "active") {
+      router.replace("/dashboard/student/pending-approval");
+      return;
+    }
+
+    if (user.role === USER_ROLES.STUDENT) {
+      let cancelled = false;
+      fetchStudentMe()
+        .then((me) => {
+          if (!cancelled) {
+            if (me.accountStatus !== "active") {
+              router.replace("/dashboard/student/pending-approval");
+              return;
+            }
+            setStudentMe(me);
+          }
+        })
+        .catch(() => undefined);
+      return () => {
+        cancelled = true;
+      };
     }
   }, [isPending, user, expectedRole, router]);
 
-  if (isPending || !user || user.role !== expectedRole) {
+  if (
+    isPending ||
+    !user ||
+    user.role !== expectedRole ||
+    (user.role === USER_ROLES.STUDENT && user.status !== "active")
+  ) {
     return (
       <div className="min-h-screen bg-[#FFFBEB] flex items-center justify-center">
         <LoadingState message="Verifying session..." />
@@ -99,6 +134,49 @@ export function RoleDashboardView({
           </Badge>
         </div>
 
+        {user.role === USER_ROLES.STUDENT && studentMe && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <GraduationCap className="w-5 h-5 text-[#F59E0B]" />
+                Academic Profile
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+              <div>
+                <p className="text-xs text-[#6B7280]">Student ID</p>
+                <p className="text-sm font-bold text-[#1F2937] font-mono">
+                  {studentMe.studentId || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-[#6B7280]">Class</p>
+                <p className="text-sm font-bold text-[#1F2937]">
+                  {studentMe.className || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-[#6B7280]">Section</p>
+                <p className="text-sm font-bold text-[#1F2937]">
+                  {studentMe.classSection || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-[#6B7280]">Roll Number</p>
+                <p className="text-sm font-bold text-[#1F2937]">
+                  {studentMe.rollNumber ? `#${studentMe.rollNumber}` : "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-[#6B7280]">Academic Year</p>
+                <p className="text-sm font-bold text-[#1F2937]">
+                  {studentMe.academicYear || "—"}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
             label="Verified Role"
@@ -116,7 +194,13 @@ export function RoleDashboardView({
             label="Available Modules"
             value={`${navItems.length}`}
             helper="Role-specific workspace sections"
-            icon={<Layers className="w-5 h-5" />}
+            icon={
+              user.role === USER_ROLES.STUDENT ? (
+                <BookOpen className="w-5 h-5" />
+              ) : (
+                <Layers className="w-5 h-5" />
+              )
+            }
           />
         </div>
 

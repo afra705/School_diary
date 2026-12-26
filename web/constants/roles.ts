@@ -31,8 +31,14 @@ export function isValidUserRole(value: unknown): value is UserRole {
   );
 }
 
-export function getDashboardPathForRole(role: unknown): string {
+export function getDashboardPathForRole(
+  role: unknown,
+  status?: string | null
+): string {
   if (isValidUserRole(role)) {
+    if (role === USER_ROLES.STUDENT && status && status !== "active") {
+      return "/dashboard/student/pending-approval";
+    }
     return ROLE_DASHBOARD_PATHS[role];
   }
 

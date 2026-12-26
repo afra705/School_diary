@@ -63,7 +63,12 @@ export default function StudentAttendancePage() {
     }
 
     if (user.role !== USER_ROLES.STUDENT) {
-      router.replace(getDashboardPathForRole(user.role));
+      router.replace(getDashboardPathForRole(user.role, user.status));
+      return;
+    }
+
+    if (user.status !== "active") {
+      router.replace("/dashboard/student/pending-approval");
       return;
     }
 

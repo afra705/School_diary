@@ -1,5 +1,5 @@
 export type StudentGender = "male" | "female" | "other";
-export type StudentStatus = "active" | "inactive";
+export type StudentStatus = "pending" | "active" | "inactive";
 
 export interface StudentItem {
   id: string;
@@ -51,4 +51,48 @@ export interface PaginationMeta {
 export interface PaginatedStudentsResponse {
   items: StudentItem[];
   pagination: PaginationMeta;
+}
+
+export interface PendingStudentItem {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  status: StudentStatus;
+  registeredAt: string;
+  hasAssignment: boolean;
+  studentId?: string;
+  classId?: string;
+  className?: string;
+  classSection?: string;
+  academicYear?: string;
+  rollNumber?: number;
+}
+
+export interface PaginatedPendingStudentsResponse {
+  items: PendingStudentItem[];
+  pagination: PaginationMeta;
+}
+
+export interface AssignStudentAcademicPayload {
+  studentId: string;
+  classId: string;
+  rollNumber: number;
+  parentId?: string;
+  relation?: "Father" | "Mother" | "Guardian";
+}
+
+export interface StudentMeData {
+  userId: string;
+  name: string;
+  email: string;
+  accountStatus: string;
+  profileId?: string;
+  studentId?: string;
+  classId?: string;
+  className?: string;
+  classSection?: string;
+  academicYear?: string;
+  rollNumber?: number;
+  approvedAt?: string;
 }
