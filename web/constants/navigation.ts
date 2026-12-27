@@ -69,6 +69,13 @@ export const ROLE_NAVIGATION: Record<UserRole, DashboardNavItem[]> = {
       description: "Monitor daily classroom diary entries across all classes.",
     },
     {
+      label: "Homework",
+      slug: "homework",
+      href: "/dashboard/admin/homework",
+      icon: "Award",
+      description: "Create, publish, and manage homework across all classes.",
+    },
+    {
       label: "Attendance",
       slug: "attendance",
       href: "/dashboard/admin/attendance",
