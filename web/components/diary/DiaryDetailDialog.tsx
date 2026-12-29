@@ -64,7 +64,7 @@ export function DiaryDetailDialog({ entry, onClose }: DiaryDetailDialogProps) {
 
         <div className="flex justify-end">
           <Button variant="primary" size="sm" onClick={onClose}>
-            Closes
+            Closessss
           </Button>
         </div>
       </div>
